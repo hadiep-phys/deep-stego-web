@@ -32,12 +32,12 @@ st.set_page_config(page_title="Steganography", page_icon="🔐", layout="centere
 torch.set_num_threads(min(2, os.cpu_count() or 1))
 
 
-# An thong tin dung luong mac dinh cua Streamlit
+# An dong thong bao dung luong upload cua Streamlit
 st.markdown("""
 <style>
-[data-testid="stFileUploaderDropzone"] small,
-[data-testid="stFileUploaderDropzoneInstructions"] small,
-[data-testid="stFileDropzoneInstructions"] small {
+[data-testid="stFileUploaderDropzoneInstructions"],
+[data-testid="stFileDropzoneInstructions"],
+[data-testid="stFileUploaderDropzone"] small {
     display: none !important;
 }
 </style>
