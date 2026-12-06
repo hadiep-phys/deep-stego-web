@@ -32,7 +32,7 @@ st.set_page_config(page_title="Steganography", page_icon="🔐", layout="centere
 torch.set_num_threads(min(2, os.cpu_count() or 1))
 
 
-# An dong thong bao dung luong upload cua Streamlit
+# Ẩn thông báo dung lượng mặc định của Streamlit
 st.markdown("""
 <style>
 [data-testid="stFileUploaderDropzoneInstructions"],
@@ -171,12 +171,17 @@ hide_tab, reveal_tab = st.tabs(["🔐 Giấu ảnh", "🔎 Khôi phục ảnh"])
 
 with hide_tab:
     st.subheader("Cover + Secret → Container")
+
     cover_file = st.file_uploader(
         "Ảnh Cover", type=["png", "jpg", "jpeg", "webp"], key="cover_file"
     )
+    st.caption("Dung lượng ảnh đầu vào: tối đa 10 MB.")
+
     secret_file = st.file_uploader(
         "Ảnh Secret", type=["png", "jpg", "jpeg", "webp"], key="secret_file"
     )
+    st.caption("Dung lượng ảnh đầu vào: tối đa 10 MB.")
+
     if st.button("Giấu ảnh", disabled=not (cover_file and secret_file)):
         try:
             with st.spinner("Đang xử lý bằng HidingNet…"):
@@ -186,6 +191,7 @@ with hide_tab:
             st.success("Đã tạo ảnh Container.")
         except Exception as exc:
             st.error(f"Không thể giấu ảnh: {exc}")
+
     if "container_png" in st.session_state:
         st.image(st.session_state["container_png"], caption="Ảnh Container 256×256")
         st.download_button(
@@ -195,9 +201,12 @@ with hide_tab:
 
 with reveal_tab:
     st.subheader("Container → Revealed")
+
     container_file = st.file_uploader(
         "Ảnh Container", type=["png", "jpg", "jpeg", "webp"], key="container_file"
     )
+    st.caption("Dung lượng ảnh đầu vào: tối đa 10 MB.")
+
     if st.button("Khôi phục ảnh", disabled=not container_file):
         try:
             with st.spinner("Đang xử lý bằng RevealNet…"):
@@ -205,6 +214,7 @@ with reveal_tab:
             st.success("Đã khôi phục ảnh.")
         except Exception as exc:
             st.error(f"Không thể khôi phục ảnh: {exc}")
+
     if "revealed_png" in st.session_state:
         st.image(st.session_state["revealed_png"], caption="Ảnh Revealed 256×256")
         st.download_button(
