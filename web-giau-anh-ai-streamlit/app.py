@@ -1,3 +1,4 @@
+
 """Streamlit interface for the ORIGINAL HidingNet / RevealNet architecture.
 
 Copy HidingUNet.py and RevealNet.py from the original project to models/.
@@ -31,6 +32,18 @@ st.set_page_config(page_title="Steganography", page_icon="🔐", layout="centere
 torch.set_num_threads(min(2, os.cpu_count() or 1))
 
 
+# An thong tin dung luong mac dinh cua Streamlit
+st.markdown("""
+<style>
+[data-testid="stFileUploaderDropzone"] small,
+[data-testid="stFileUploaderDropzoneInstructions"] small,
+[data-testid="stFileDropzoneInstructions"] small {
+    display: none !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
 def setting(name: str) -> str:
     value = os.environ.get(name, "")
     if value:
@@ -42,7 +55,7 @@ def setting(name: str) -> str:
 
 
 def checkpoint_file(kind: str) -> Path:
-    
+
     local_dir = ROOT / "checkPoint"
     if local_dir.is_dir():
         exact = local_dir / ("hnet.pth" if kind == "HNET" else "rnet.pth")
@@ -59,7 +72,6 @@ def checkpoint_file(kind: str) -> Path:
             f"và đặt {kind}_URL trong Streamlit Secrets."
         )
 
-    
     model_dir = Path(tempfile.gettempdir()) / "deep_stego_models"
     model_dir.mkdir(parents=True, exist_ok=True)
     target = model_dir / ("hnet.pth" if kind == "HNET" else "rnet.pth")
@@ -89,7 +101,7 @@ def load_state(model: nn.Module, kind: str) -> nn.Module:
     state = torch.load(path, map_location="cpu", weights_only=True)
     if not isinstance(state, dict):
         raise ValueError(f"{kind}: checkpoint không phải state_dict.")
-    
+
     if state and all(str(k).startswith("module.") for k in state):
         state = {k[len("module."):]: v for k, v in state.items()}
     model.load_state_dict(state, strict=True)
@@ -121,7 +133,7 @@ def open_image(uploaded) -> Image.Image:
 
 
 def make_tensor(image: Image.Image) -> torch.Tensor:
-    
+
     image = image.resize((SIZE, SIZE), resample=Image.Resampling.BILINEAR)
     array = np.asarray(image, dtype=np.uint8).copy()
     tensor = torch.from_numpy(array).permute(2, 0, 1).contiguous().float().div_(255.0)
@@ -146,7 +158,6 @@ def hide(cover: Image.Image, secret: Image.Image) -> bytes:
 @torch.inference_mode()
 def reveal(container: Image.Image) -> bytes:
     return tensor_png(get_rnet()(make_tensor(container)))
-
 
 
 st.title("Steganography")
